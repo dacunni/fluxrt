@@ -47,7 +47,7 @@ void loadMaterialAlphaComponent(const std::shared_ptr<cpptoml::table> & table, S
         material.opacity = (float) alpha;
     }
     else if(tex) {
-        material.alphaParam = scene.textureCache.loadTextureFromFile(texturePath, *tex);
+        material.alphaParam = scene.textureCache.loadTextureFromFile(texturePath, *tex, TextureEncoding::Linear);
     }
 }
 
@@ -61,7 +61,7 @@ void loadMaterialDiffuseComponent(const std::shared_ptr<cpptoml::table> & table,
         material.diffuseParam = vectorToReflectanceRGB(*rgb);
     }
     else if(tex) {
-        material.diffuseParam = scene.textureCache.loadTextureFromFile("", *tex);
+        material.diffuseParam = scene.textureCache.loadTextureFromFile("", *tex, TextureEncoding::Color);
     }
     else {
         material.diffuseParam = ReflectanceRGB{0.0f, 0.0f, 0.0};
@@ -80,7 +80,7 @@ void loadMaterialSpecularComponent(const std::shared_ptr<cpptoml::table> & table
         material.specularParam = vectorToReflectanceRGB(*rgb);
     }
     else if(tex) {
-        material.specularParam = scene.textureCache.loadTextureFromFile("", *tex);
+        material.specularParam = scene.textureCache.loadTextureFromFile("", *tex, TextureEncoding::Color);
     }
     else {
         material.specularParam = {{ 0.0f, 0.0f, 0.0 }};
@@ -134,12 +134,7 @@ MaterialID loadMaterial(const std::shared_ptr<cpptoml::table> & materialTable, S
 
     auto normalMapTex = materialTable->get_as<std::string>("normalmap");
     if(normalMapTex) {
-        material.normalMapTexture = scene.textureCache.loadTextureFromFile("", *normalMapTex);
-        auto & texture = scene.textureCache.textures[material.normalMapTexture];
-        // Convert normal map color to normal [0, 1] -> [-1, 1]
-        texture->forEachPixelChannel([](Texture & image, size_t x, size_t y, int c) {
-                                         image.set(x, y, c, image.get(x, y, c) * 2.0f - 1.0f);
-                                     });
+        material.normalMapTexture = scene.textureCache.loadTextureFromFile("", *normalMapTex, TextureEncoding::NormalMap);
     }
 
     MaterialID id = scene.materials.size();

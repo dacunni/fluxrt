@@ -228,6 +228,8 @@ Materials appear as subtables of objects (`[spheres.material]`, `[meshes.materia
 | `alpha` | float | Opacity in [0, 1]. Values below 1 produce stochastic transparency. |
 | `normalmap` | string | Path to a tangent-space normal map texture (relative to `TEXTURE_PATH`) |
 
+Color textures (`diffuse`, `specular`) are assumed to be sRGB encoded and are converted to linear RGB on load, unless they are HDR files. Alpha channels, `alpha` textures and normal maps are used without color conversion. Colors given as `[R,G,B]` values are linear.
+
 ### `diffuse`
 
 Lambertian diffuse surface.

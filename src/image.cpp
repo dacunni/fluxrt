@@ -94,6 +94,18 @@ std::shared_ptr<Image<float>> readImage(const char * filename)
     }
 }
 
+std::shared_ptr<Image<float>> readColorImage(const std::string & filename)
+{
+    auto image = readImage<float>(filename);
+    const bool isLinear = filename == "grayramp" || stbi_is_hdr(filename.c_str());
+
+    if(!isLinear) {
+        *image = decodeSRGB(*image);
+    }
+
+    return image;
+}
+
 template<>
 bool writePNG<uint8_t>(const Image<uint8_t> & image, const char * filename)
 {
@@ -116,6 +128,41 @@ bool writeHDR<float>(const Image<float> & image, const char * filename)
                             image.numChannels, &image.data[0]);
 }
 
+
+template<typename T>
+static Image<T> transformColorChannels(const Image<T> & image, float (*fn)(float))
+{
+    const float maxValue = color::channel::maxValue<T>();
+    const bool hasAlpha = image.numChannels == 2 || image.numChannels == 4;
+    const int numColorChannels = hasAlpha ? image.numChannels - 1 : image.numChannels;
+
+    Image<T> newImage = image;
+
+    for(size_t i = 0; i < newImage.data.size(); ++i) {
+        if(int(i % image.numChannels) < numColorChannels) {
+            newImage.data[i] = T(fn(newImage.data[i] / maxValue) * maxValue);
+        }
+    }
+
+    return newImage;
+}
+
+template<typename T>
+Image<T> encodeSRGB(const Image<T> & image)
+{
+    return transformColorChannels(image, color::srgb::encode);
+}
+
+template<typename T>
+Image<T> decodeSRGB(const Image<T> & image)
+{
+    return transformColorChannels(image, color::srgb::decode);
+}
+
+template Image<float> encodeSRGB(const Image<float> &);
+template Image<uint8_t> encodeSRGB(const Image<uint8_t> &);
+template Image<float> decodeSRGB(const Image<float> &);
+template Image<uint8_t> decodeSRGB(const Image<uint8_t> &);
 
 template<>
 Image<float> applyGamma(const Image<float> & image, float gamma)

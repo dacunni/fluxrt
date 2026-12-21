@@ -157,6 +157,27 @@ TEST(ColorChannel, Clamp_Double_NearBoundaries) {
     EXPECT_DOUBLE_EQ(color::channel::clamp<double>(1.0 - epsilon), 1.0 - epsilon);
 }
 
+// sRGB transfer functions
+TEST(ColorSRGB, KnownValues) {
+    EXPECT_FLOAT_EQ(color::srgb::encode(0.0f), 0.0f);
+    EXPECT_NEAR(color::srgb::encode(1.0f), 1.0f, 1e-6f);
+    EXPECT_NEAR(color::srgb::encode(0.5f), 0.735357f, 1e-5f);
+    EXPECT_NEAR(color::srgb::decode(0.5f), 0.214041f, 1e-5f);
+    EXPECT_NEAR(color::srgb::encode(0.001f), 0.01292f, 1e-7f); // linear segment
+}
+
+TEST(ColorSRGB, RoundTrip) {
+    for(int i = 0; i <= 255; ++i) {
+        float v = float(i) / 255.0f;
+        EXPECT_NEAR(color::srgb::encode(color::srgb::decode(v)), v, 1e-5f);
+    }
+}
+
+TEST(ColorSRGB, NegativeMapsToZero) {
+    EXPECT_EQ(color::srgb::encode(-0.5f), 0.0f);
+    EXPECT_EQ(color::srgb::decode(-0.5f), 0.0f);
+}
+
 } // namespace
 
 int main(int argc, char **argv) {

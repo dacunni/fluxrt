@@ -8,15 +8,7 @@
 
 TexturePtr CubeMapEnvironmentMap::loadDirectionTile(const std::string & filename)
 {
-    auto rawTexture = readImage<float>(filename);
-    if(!rawTexture) {
-        throw 0;
-    }
-
-    // FIXME: This is making excessive copies
-    TexturePtr texture = std::make_shared<Texture>(rawTexture->width, rawTexture->height, rawTexture->numChannels);
-    *texture = applyInverseStandardGamma(*rawTexture);
-
+    TexturePtr texture = readColorImage(filename);
     texture->outOfBoundsBehavior = Texture::Repeat;
 
     return texture;
