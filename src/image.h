@@ -66,6 +66,10 @@ std::shared_ptr<Image<T>> readImage(const char * filename);
 template<typename T>
 std::shared_ptr<Image<T>> readImage(const std::string & filename) { return readImage<T>(filename.c_str()); }
 
+// Read an image containing color data as linear RGB. Low dynamic range files
+// are assumed to be sRGB encoded. HDR files and test patterns are already linear.
+std::shared_ptr<Image<float>> readColorImage(const std::string & filename);
+
 template<typename T>
 bool writePNG(const Image<T> & image, const char * filename);
 template<typename T>
@@ -82,17 +86,12 @@ Image<T> convert(const Image<S> & image);
 template<typename T>
 Image<T> applyGamma(const Image<T> & image, float gamma);
 
-static const float gammaCorrectionFactor = 1.0f / 2.4f;
-
+// Convert color channels between linear and sRGB encoding. Alpha, the last
+// channel of 2 and 4 channel images, is always linear and is left unchanged.
 template<typename T>
-Image<T> applyStandardGamma(const Image<T> & image) {
-    return applyGamma(image, gammaCorrectionFactor);
-}
-
+Image<T> encodeSRGB(const Image<T> & image);
 template<typename T>
-Image<T> applyInverseStandardGamma(const Image<T> & image) {
-    return applyGamma(image, 1.0f / gammaCorrectionFactor);
-}
+Image<T> decodeSRGB(const Image<T> & image);
 
 namespace testpattern {
 

@@ -85,26 +85,21 @@ static void loadMaterialsFromOBJ(MaterialArray & materials,
         material.specularExponentParam = objmaterial.shininess;
 
         if(!objmaterial.diffuse_texname.empty()) {
-            material.diffuseParam = textureCache.loadTextureFromFile(path, objmaterial.diffuse_texname);
+            material.diffuseParam = textureCache.loadTextureFromFile(path, objmaterial.diffuse_texname, TextureEncoding::Color);
             // If the texture is RGBA, get alpha from the txture
             if(textureCache.textures[material.diffuseParam.textureId]->numChannels == 4) {
                 material.alphaParam = material.diffuseParam.textureId;
             }
         }
         if(!objmaterial.specular_texname.empty()) {
-            material.specularParam = textureCache.loadTextureFromFile(path, objmaterial.specular_texname);
+            material.specularParam = textureCache.loadTextureFromFile(path, objmaterial.specular_texname, TextureEncoding::Color);
         }
         if(!objmaterial.alpha_texname.empty()) {
-            material.alphaParam = textureCache.loadTextureFromFile(path, objmaterial.alpha_texname);
+            material.alphaParam = textureCache.loadTextureFromFile(path, objmaterial.alpha_texname, TextureEncoding::Linear);
         }
         if(!objmaterial.bump_texname.empty()) {
             // Despite the name, bump map seems to hold a normal map in OBJ files
-            material.normalMapTexture = textureCache.loadTextureFromFile(path, objmaterial.bump_texname);
-            auto & texture = textureCache.textures[material.normalMapTexture];
-            // Convert normal map color to normal [0, 1] -> [-1, 1]
-            texture->forEachPixelChannel([](Texture & image, size_t x, size_t y, int c) {
-                                             image.set(x, y, c, image.get(x, y, c) * 2.0f - 1.0f);
-                                         });
+            material.normalMapTexture = textureCache.loadTextureFromFile(path, objmaterial.bump_texname, TextureEncoding::NormalMap);
         }
 
         material.opacity = objmaterial.dissolve;

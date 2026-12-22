@@ -40,10 +40,8 @@ class Artifacts
                     std::cerr << "WARNING: Pixel " << x << ", " << y << " color has NaN value : " << color.string() << '\n';
                     isValid = false;
                 }
-                else if(color.r < 0.0f || color.g < 0.0f || color.b < 0.0f) {
-                    std::cerr << "WARNING: Pixel " << x << ", " << y << " color has Negative value : " << color.string() << '\n';
-                    isValid = false;
-                }
+                // Note: Negative values are valid. Individual samples can fall outside
+                //       of the RGB gamut, and dropping them would bias the pixel mean.
             }
 
             if(isValid) {

@@ -141,7 +141,7 @@ void make_beers_law_images()
             }
         }
     }
-    writePNG(applyStandardGamma(image), "beers_law_white_bg.png");
+    writePNG(encodeSRGB(image), "beers_law_white_bg.png");
 }
 
 int main(int argc, char ** argv)

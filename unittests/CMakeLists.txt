@@ -33,6 +33,8 @@ add_executable(valuearray valuearray.cpp)
 add_executable(transform transform.cpp)
 add_executable(interpolation interpolation.cpp)
 add_executable(color color.cpp)
+add_executable(texture texture.cpp)
+add_executable(artifacts artifacts.cpp)
 
 set(LIBS ${GTEST_BOTH_LIBRARIES} fluxrt pthread)
 
@@ -59,6 +61,8 @@ target_link_libraries(valuearray ${LIBS})
 target_link_libraries(transform ${LIBS})
 target_link_libraries(interpolation ${LIBS})
 target_link_libraries(color ${LIBS})
+target_link_libraries(texture ${LIBS})
+target_link_libraries(artifacts ${LIBS})
 
 add_test(AllTestsInVec3 vec3)
 add_test(AllTestsInVec4 vec4)
@@ -83,5 +87,7 @@ add_test(AllTestsInValueArray valuearray)
 add_test(AllTestsInTransform transform)
 add_test(AllTestsInInterpolation interpolation)
 add_test(AllTestsInColor color)
+add_test(AllTestsInTexture texture)
+add_test(AllTestsInArtifacts artifacts)
 
 

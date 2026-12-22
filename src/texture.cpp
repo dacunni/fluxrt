@@ -9,14 +9,19 @@ std::ostream & operator<<(std::ostream & os, const TextureCoordinate & texcoord)
 }
 
 TextureID TextureCache::loadTextureFromFile(const std::string & path,
-                                            const std::string & filename)
+                                            const std::string & filename,
+                                            TextureEncoding encoding)
 {
     auto & logger = getLogger();
 
     // Fix separators to ensure Unix-style paths
     std::string texname = filename;
     std::replace(texname.begin(), texname.end(), '\\', '/');
-    auto ft = fileToTextureID.find(texname);
+    if(!path.empty()) {
+        texname = path + '/' + texname;
+    }
+    const auto key = std::make_pair(texname, encoding);
+    auto ft = fileToTextureID.find(key);
 
     TextureID textureID = NoTexture;
     if(ft != fileToTextureID.end()) {
@@ -28,14 +33,21 @@ TextureID TextureCache::loadTextureFromFile(const std::string & path,
         // Cache miss. Load the texture and update the cache.
         textureID = textures.size();
         std::shared_ptr<Texture> texture;
-        if(!path.empty()) {
-            texname = path + '/' + texname;
-        }
         logger.debugf("Reading image file '%s'", texname.c_str());
-        texture = readImage<float>(texname);
+        if(encoding == TextureEncoding::Color) {
+            texture = readColorImage(texname);
+        }
+        else {
+            texture = readImage<float>(texname);
+        }
+        if(encoding == TextureEncoding::NormalMap) {
+            for(auto & v : texture->data) {
+                v = v * 2.0f - 1.0f;
+            }
+        }
         texture->outOfBoundsBehavior = Image<float>::Repeat;
         textures.push_back(texture);
-        fileToTextureID[texname] = textureID;
+        fileToTextureID[key] = textureID;
     }
 
     return textureID;

@@ -26,7 +26,7 @@ void test_linear_interpolate(const std::string & label)
         }
     }
 
-    writePNG(applyStandardGamma(image), "lerp_" + label + ".png");
+    writePNG(encodeSRGB(image), "lerp_" + label + ".png");
 }
 
 template<typename T>
@@ -54,7 +54,7 @@ void test_bilinear_interpolate(const std::string & label)
         }
     }
 
-    writePNG(applyStandardGamma(image), "bilerp_" + label + ".png");
+    writePNG(encodeSRGB(image), "bilerp_" + label + ".png");
 }
 
 template<typename T>
@@ -100,8 +100,8 @@ void test_image_linear_interpolate(const std::string & label)
             imageInterp.set(x, y, ch, imageSource.lerp(cx * imageSource.width, cy * imageSource.height, ch));
         });
 
-    writePNG(applyStandardGamma(imageSource), "lerp_image_" + label + "_source.png");
-    writePNG(applyStandardGamma(imageInterp), "lerp_image_" + label + "_interp.png");
+    writePNG(encodeSRGB(imageSource), "lerp_image_" + label + "_source.png");
+    writePNG(encodeSRGB(imageInterp), "lerp_image_" + label + "_interp.png");
 }
 
 template<typename T>
@@ -150,7 +150,7 @@ void test_image_wrap_mode(typename Image<T>::OutOfBoundsBehavior behavior, const
             imageInterp.set(x, y, ch, imageSource.lerp(cx * imageSource.width - border / 2, cy * imageSource.height - border / 2, ch));
         });
 
-    writePNG(applyStandardGamma(imageInterp), "image_wrap_mode_" + label + "_source.png");
+    writePNG(encodeSRGB(imageInterp), "image_wrap_mode_" + label + "_source.png");
 }
 
 template<typename T>

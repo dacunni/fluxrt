@@ -47,7 +47,7 @@ int main(int argc, char ** argv)
     writePNG(imageColorRangeGamma, "test_color_range_gamma_2p4.png");
     imageColorRangeGamma = applyGamma(imageColorRange, 1.0/2.6f);
     writePNG(imageColorRangeGamma, "test_color_range_gamma_2p6.png");
-    imageColorRangeGamma = applyStandardGamma(imageColorRange);
+    imageColorRangeGamma = encodeSRGB(imageColorRange);
     writePNG(imageColorRangeGamma, "test_color_range_gamma_corrected.png");
 
     return EXIT_SUCCESS;

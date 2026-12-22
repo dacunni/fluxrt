@@ -58,12 +58,12 @@ void Artifacts::writeAll()
     writePNG(isectTexCoord, prefix + "isect_texcoord.png");
     //writePNG(isectPos, prefix + "isect_position.png");
     if(doBasicLighting) {
-        writePNG(applyStandardGamma(isectBasicLighting), prefix + "isect_basic_lighting.png");
+        writePNG(encodeSRGB(isectBasicLighting), prefix + "isect_basic_lighting.png");
     }
     writePNG(isectMatDiffuse, prefix + "isect_mat_diffuse.png");
     writePNG(isectMatSpecular, prefix + "isect_mat_specular.png");
     if(hasAO) {
-        writePNG(applyStandardGamma(isectAO), prefix + "ao.png");
+        writePNG(encodeSRGB(isectAO), prefix + "ao.png");
     }
 
 #if 0
@@ -100,12 +100,13 @@ void Artifacts::writePixelColor()
     auto divideByNumSamples = [&](Image<float> & image, size_t x, size_t y, int c) {
         auto numSamples = samplesPerPixel.get(x, y, 0);
         float value = image.get(x, y, c) / float(numSamples);
-        image.set(x, y, c, value);
+        // Samples can be negative, but out of gamut means can't be stored or displayed
+        image.set(x, y, c, std::max(value, 0.0f));
     };
     finalPixelColor.forEachPixelChannel(divideByNumSamples);
     writeHDR(finalPixelColor, prefix + "color.hdr");
 
-    auto colorImage = applyStandardGamma(finalPixelColor);
+    auto colorImage = encodeSRGB(finalPixelColor);
     if(!annotation.empty()) {
         textoverlay::annotateImage(colorImage, annotation);
     }
@@ -121,7 +122,7 @@ void Artifacts::writePixelColor()
     };
     finalPixelColor.forEachPixelChannel(applyToneMap);
 
-    auto toneMappedImage = applyStandardGamma(finalPixelColor);
+    auto toneMappedImage = encodeSRGB(finalPixelColor);
     if(!annotation.empty()) {
         textoverlay::annotateImage(toneMappedImage, annotation);
     }
